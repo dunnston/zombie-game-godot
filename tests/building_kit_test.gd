@@ -101,9 +101,9 @@ func test_the_ground_under_a_wall_is_the_room_floor_not_the_yard() -> void:
 	eq(w.tile(t.x, t.y - 1), Config.T.FLOOR_TILE)
 	eq(w.tile(t.x, t.y + 1), Config.T.GRAVEL)
 	var art := TerrainRenderer.cell_art(w, t.x, t.y)
-	eq(Terrain3D._ground_cell(w, t.x, t.y, art), TerrainRenderer.cell_art(w, t.x, t.y - 1).cell)
+	eq(Ground3D._ground_cell(w, t.x, t.y, art), TerrainRenderer.cell_art(w, t.x, t.y - 1).cell)
 	# A street wall with grass both sides keeps its own art.
 	var yard := Vector2i(206, 220)
 	eq(w.tile(yard.x, yard.y), Config.T.WALL)
 	var ya := TerrainRenderer.cell_art(w, yard.x, yard.y)
-	eq(Terrain3D._ground_cell(w, yard.x, yard.y, ya), TerrainRenderer.cell_art(w, yard.x + 1, yard.y).cell)
+	eq(Ground3D._ground_cell(w, yard.x, yard.y, ya), TerrainRenderer.cell_art(w, yard.x + 1, yard.y).cell)

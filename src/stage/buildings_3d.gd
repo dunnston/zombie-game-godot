@@ -117,7 +117,7 @@ func _place(part: String, items: Array) -> void:
 	for i in range(items.size()):
 		mm.set_instance_transform(i, items[i][0])
 		mm.set_instance_custom_data(i, FacadeArt.custom_for(plan.styles[items[i][1]]))
-	# As `Terrain3D`: the bounds are the town's, or the walls vanish when the
+	# As `Ground3D`: the bounds are the town's, or the walls vanish when the
 	# unit piece at the origin leaves the view.
 	var W := float(Config.WORLD_TILES)
 	mm.custom_aabb = AABB(Vector3(-2, 0, -2), Vector3(W + 4, 8, W + 4))
