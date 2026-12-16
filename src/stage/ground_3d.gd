@@ -1,4 +1,4 @@
-class_name Terrain3D
+class_name Ground3D
 extends Node3D
 ## The town, standing up. The ground is one quad over the whole world whose
 ## shader looks every tile up in a cell texture (`shaders/ground.gdshader`);

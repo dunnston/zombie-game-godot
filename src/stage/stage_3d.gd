@@ -11,7 +11,7 @@ extends Stage
 ## here changes it: `Stage` is a view, and the one way in is still Intent.
 
 var world3: Node3D
-var terrain: Terrain3D
+var terrain: Ground3D
 var buildings: Buildings3D
 var actors: Actors3D
 var structures: Structures3D
@@ -48,7 +48,7 @@ func _init(sim_: GameSim) -> void:
 	add_child(world3)
 	lights = Lights3D.new(sim)
 	world3.add_child(lights)
-	terrain = Terrain3D.new()
+	terrain = Ground3D.new()
 	world3.add_child(terrain)
 	buildings = Buildings3D.new()
 	world3.add_child(buildings)

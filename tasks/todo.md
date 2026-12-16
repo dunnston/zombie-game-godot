@@ -296,6 +296,18 @@ owner's four decisions and the review are in **`tasks/ui-redesign.md`**.
       the mockups: a card that selects rather than crafts, B opening the
       menu first, opaque full screens)
 
+## Terrain3D + Material Maker (2026-12-16) — approved, gentle hills
+
+See `tasks/terrain3d-and-material-maker.md`.
+
+- [ ] Rename our `Terrain3D` class to `Ground3D` (clashes with the addon)
+- [ ] Vendor `addons/terrain_3d/` v1.1.0-stable (Windows + Linux), enable it
+- [ ] First Material Maker texture set in `assets/textures/terrain/` (owner)
+- [ ] `Ground3D` on Terrain3D: control map written from the tiles
+- [ ] Tests, smoke 3D leg, 500 ms / 60 fps bar
+- [ ] Docs: PROJECT.md §5/§6, 3d-conversion.md, tools.md
+- [ ] Gentle hills outside the town (`GroundHeight`, `Units.to3`, cursor ray)
+
 ## Open decisions (owner)
 
 1. Renderer: project was created with Forward Plus + D3D12. Fine on this PC; **Compatibility**

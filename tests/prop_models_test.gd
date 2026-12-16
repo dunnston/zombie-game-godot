@@ -91,5 +91,5 @@ func test_the_batch_builder_files_a_prop_under_its_model_or_a_stand_in() -> void
 		ok(lists[oak_keys[0]].model, "...marked as a model")
 		eq(lists[oak_keys[0]].chunk, 0, "chunk 0 for a prop near the origin")
 	else:
-		ok(lists.has("stand-in:tree"), "without the file, the oak is the stand-in tree")
+		ok(lists.has("stand-in:tree#1x1"), "without the file, the oak is the stand-in tree")
 	props.free()

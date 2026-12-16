@@ -409,7 +409,7 @@ built (`tasks/todo.md`, *The building kit* and what followed).
 - **The sim is untouched.** Buildings are rectangles of 1 m WALL tiles
   with doorway gaps (`World._building`); collision is one solid tile; the
   panel sits on the tile's outer edge, 0.25 m thick, and the tile under it
-  shows the room's floor (`Terrain3D._ground_cell`).
+  shows the room's floor (`Ground3D._ground_cell`).
 - **`BuildingPlan`** (`src/stage/building_plan.gd`, no nodes) reads the
   tiles. Every eight-connected run of walls is a component with a bounding
   rectangle; a run that does not close and lies inside another's rectangle
@@ -436,7 +436,7 @@ built (`tasks/todo.md`, *The building kit* and what followed).
   roof per building from its rectangle with `SurfaceTool` (ridge along the
   longer side, 30°, 0.45 m overhang, shingle courses, fascia, gable ends
   closed with lapped boards), **off while the local player is inside its
-  rectangle**; rebuilt whole on `wall_broken`. `Terrain3D` keeps the roof
+  rectangle**; rebuilt whole on `wall_broken`. `Ground3D` keeps the roof
   blocks (now 2.9 m, under the gable) and fences.
 - **`Structures3D`**: a built wall is `wall_upper_1m` (the panel without
   the skirt) through the middle of its tile along each way its neighbours
@@ -496,7 +496,7 @@ it always had. `Config.STAGE` is `"3d"`; `--stage=2d` is the game as it was.
 - **`Units`** (`src/stage/units.gd`): 32 px is a metre, sim `y` is 3D `z`,
   and `yaw` turns a glTF character's +Z onto a sim angle. The one place
   the arithmetic lives; `units_test` holds the compass.
-- **`Terrain3D`**: the ground is one quad over the town whose shader looks
+- **`Ground3D`**: the ground is one quad over the town whose shader looks
   every tile up in a 320×320 cell texture built from
   `TerrainRenderer.cell_art` — the choice `_paint` always made, split out
   so both stages draw the same picture — and samples the same atlas
@@ -2557,7 +2557,7 @@ src/
                      draws the world; stage_2d.gd is the 2D game (the views
                      below, the Camera2D); stage_3d.gd and the *_3d.gd views
                      are the same town standing up (units.gd, models.gd,
-                     actor_model.gd, terrain_3d.gd with shaders/, the overlay)
+                     actor_model.gd, ground_3d.gd with shaders/, the overlay)
   world/             the 2D views: tile layers, entities, lights, local input
   ui/                every screen, as Control nodes: ui.gd (the look: tokens,
                      fonts, the Theme, builders), chrome.gd (the frame),
@@ -2628,6 +2628,7 @@ Phases 1–4 respecting it.
 
 | Date | Decision | Why | Reversible? |
 | --- | --- | --- | --- |
+| 2026-12-16 | **The 3D ground goes on Terrain3D (TokisanGames, v1.1.0) with textures made in Material Maker; gentle hills outside the town** (`tasks/terrain3d-and-material-maker.md`). Our ground class is renamed `Ground3D` first, because the addon owns the name `Terrain3D` | Owner, after reviewing nine external repos (the other seven are already in Godot or fight the invariants). Terrain3D blends PBR texture layers and gives height; Material Maker makes the tileable sets it wants. The height is for looks: the sim stays flat, so hills are gentle and kept out of the town | Yes: the addon is a view; `Ground3D` can go back to the cell-texture quad |
 | 2026-10-13 | **You look where you walk, at the mouse when still, and at the mouse when you attack** (`PlayerSim.face`, `PLAYER.face_hold`); **the move-toward-cursor scheme is removed** | Owner, after V Rising. One rule in the sim so the swing arc, the muzzle, both views and a guest's prediction agree; the body turns on the view (`ActorModel.TURN_RATE`) so the sim can turn on the spot and a shot is never behind the mouse. The scheme went because in it the mouse could never be behind you while you walked forward, which is the feel asked for | The rule is one function; the scheme is in `git log -S move_to_cursor` |
 | 2026-10-13 | **Bodies are solid to each other, each half moving only its own body; a rolling player and a charging boss go through** (`Enemies._hold_off_players`, `Enemies.hold_off`, `Enemies.solid`) | Owner: zombies walked through the player and bit from inside. A hard set-back to touching distance rather than a velocity push, because the bite plays from where the body is and a soft push leaves it half inside. Each side moves itself so neither shoves the other and a guest can predict its own half. Held solid, a roll bulldozed the zombie ahead of it and a charge never reached its wall, so both are let through | Yes: two calls |
 | 2026-10-13 | **Space is a jump; the dash is the roll, on Sprint + Space** (`LocalInput`, `Config.JUMP`) | Owner: the dash drawn as a hop looked wrong, and Space should just jump. A chord of two keys the player already has rather than a binding of its own, so Controls needs no chord editor. The jump is cosmetic (pillar 3): a key that did something would be a system to finish | Yes |
@@ -3469,6 +3470,7 @@ moment the parent merges.
 
 | Date | What |
 | --- | --- |
+| 2026-12-16 | **`Terrain3D` is now `Ground3D`** (`src/stage/ground_3d.gd`), so the Terrain3D addon can own its name. No behaviour change. The plan for the addon, Material Maker textures and gentle hills: `tasks/terrain3d-and-material-maker.md` |
 | 2026-10-14 | **Furnished.** The owner's 254 static props on the 3D stage, where they belong (§4 *Furnished*). `Furnish` (rooms off the partitions, roles, `Config.ROOMS` / `DECOR` / `YARD` recipes, placement against walls, free and on walls, the room-stays-open rule, yards, classrooms, corn); `World.buildings`, `_house`, `add_thing` / `remove_thing`, `dressed`, stumps and logs in `_grow`, tractors, four rooms from nine tiles tall, a clear ring and door approach per building, `_stock` holds cabinets to the rule, yards laid after every building; `PropModels` (kinds, litter, things, containers, cars, variants, composites), `StaticModel.transform_for` / `fit_box` / `parts`, `Props3D` one MultiMesh per model per chunk with the stand-ins kept, `Vehicles3D` car models; the 2D stage draws the new kinds as boxes; `tools/_prop_sheet.gd` (contact sheets from the game camera; a local throwaway like the other `_` tools). The map reshuffled once (662 containers). `furnish_test` (13), `prop_models_test` (5). `tools/test`: 983 tests, 0 failures |
 | 2026-10-13 | **The building parts.** `tools/build_kit.py` → `parts.blend` / `parts.glb` / `parts_sheet.png` (41 parts, LFS); `FacadeArt` (palette, `STYLES`, `BUILT`), `facade.gdshader`; `BuildingPlan` (components, enclosed merge, building / yard / partition, 2 m windows, doorways, dividers, `inside`); `Buildings3D` (MultiMesh per part, a boarded gable roof per building, off indoors); `Structures3D` built walls from the panel; `Terrain3D` floor under walls, `STAGE3D` 3 m / 2.9 m; `--smoke --tour`. `building_plan_test` (6), `building_kit_test` (3). `tools/test`: 964 tests, 0 failures |
 | 2026-10-13 | **Bodies collide, Space jumps, Sprint + Space rolls, X dances, the swing is the sword slash.** `Enemies._hold_off_players` / `hold_off` / `solid` / `push_apart`, the stuck rescue ignores a zombie held off in reach; `Intent.jump` / `dance`, `PlayerSim.jump_t` / `dance_t` / `step_moves`, `Config.JUMP` / `DANCE`, `PF_JUMP` / `PF_DANCE` (protocol 16), a guest predicts both; `KeyBinds` `jump` (Space) and `dance` (X), `LocalInput` reads Sprint + Space as the roll; `tools/build_anims`: `attack` = Stable Sword Outward Slash cut to the blow (`strike` 0.3), `punch`, `roll` = Stand To Roll, `dance` = Thriller Part 2, the jump cut to its air; `Models.family_of` "fists", `fists_attack`; `Actors3D` roll / jump / dance / the swing paced to the cooldown and restarted on its edge (`ActorModel.play` seeks on a same-clip restart). `bodies_test` (5), `actors_test` +3. `tools/test`: 954 tests, 0 failures |
